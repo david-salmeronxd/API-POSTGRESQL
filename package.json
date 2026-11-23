@@ -2,19 +2,27 @@
   "name": "apilm",
   "version": "1.0.0",
   "type": "module",
-  "main": "src/iindex.js",
+  "main": "src/index.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon src/index.js"
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",
     "cors": "^2.8.6",
-    "dotenv": "^18.0.4",
-    "express": "^5.2.1"
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.11",
     "prisma": "^6.4.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

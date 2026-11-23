@@ -1,179 +1,185 @@
-# API RESTful con Node.js, Express, Prisma y PostgreSQL
+# API-POSTGRESQL
 
-> **Autor:** David Salmerón  
-> **Licencia:** GNU General Public License v2.0 (GPL-2.0)
+REST API with Node.js, Express, Prisma, and PostgreSQL. Includes a Qt6 desktop launcher for container management and database backup/restore.
 
-Esta API y su cliente gráfico en Python sirven como entorno de prueba y desarrollo. Es un proyecto de código abierto distribuido bajo la licencia **GPLv2**, por lo que eres libre de clonar, modificar, redistribuir y mejorar el código.
+## Stack
 
----
+- **API**: Node.js 20 + Express 4 + Prisma 6
+- **Database**: PostgreSQL 15 (Docker)
+- **Launcher**: C++17 + Qt6 (Widgets, Network)
+- **Client**: Python 3 + Tkinter
+- **Tests**: Node.js native test runner + Qt test suite
 
-## 📋 Requisitos Previos
-
-Solo necesitas **Git** y **Docker** instalados en tu sistema. No es necesario instalar Node.js ni PostgreSQL directamente en el sistema operativo.
-
-### Instalación de Requisitos
-
-**En Arch Linux:**
+## Quick Start
 
 ```bash
-sudo pacman -S git docker docker-compose
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-```
-
-**En Ubuntu / Debian:**
-
-```bash
-sudo apt update
-sudo apt install -y git docker.io docker-compose-v2
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-```
-
-**En Windows:**
-
-Instala Docker Desktop y Git for Windows. Asegúrate de iniciar Docker Desktop antes de ejecutar los comandos.
-
-## 🚀 Guía de Inicio Rápido
-
-### 1. Clonar el repositorio
-
-```bash
-git clone <URL_DE_TU_REPOSITORIO>
+# Clone and enter directory
+git clone <repo-url>
 cd API-POSTGRESQL
-```
 
-### 2. Configurar variables de entorno
-
-Crea tu archivo `.env` a partir del ejemplo:
-
-```bash
+# Configure environment
 cp .env.example .env
-```
+# Edit .env with your values
 
-### 3. Levantar los contenedores de Docker
-
-Este comando descargará PostgreSQL, compilará la API de Express y ejecutará las migraciones de Prisma automáticamente.
-
-**En Linux:**
-
-```bash
-sudo docker compose up -d --build
-```
-
-**En Windows (CMD / PowerShell):**
-
-```dos
+# Start containers
 docker compose up -d --build
+
+# Verify
+curl http://localhost:3000/health
 ```
 
-## 🖥️ Uso de la Aplicación Gráfica (Python / Tkinter)
+## Environment Variables
 
-El proyecto incluye una interfaz gráfica para administrar el inventario de productos en tiempo real.
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@localhost:5432/mi_api_db?schema=public` |
+| `PORT` | API port | `3000` |
+| `NODE_ENV` | Environment | `development` |
+| `CORS_ORIGIN` | CORS origin | `*` |
 
-### Opción A: Ejecutables precompilados (Sin instalar Python)
+## API Endpoints
 
-**En Arch Linux:**
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/health` | Health check (status, DB, uptime, version) |
+| GET | `/` | API info and available endpoints |
+| GET | `/api/productos` | List all products |
+| POST | `/api/productos` | Create product (validates name, price >= 0) |
+| DELETE | `/api/productos/:id` | Delete product by ID |
+
+### Examples
 
 ```bash
-./dist/appa/appa
-```
+# List products
+curl http://localhost:3000/api/productos
 
-**En Windows:**
-
-Haz doble clic en `dist/appw.exe` o ejecútalo desde CMD:
-
-```dos
-.\dist\appw.exe
-```
-
-### Opción B: Ejecutar desde el código fuente Python
-
-Si tienes Python instalado en tu sistema:
-
-```bash
-python app.py
-```
-
-## 📡 Endpoints de la API REST
-
-Si prefieres probar la API directamente mediante curl o Postman:
-
-| Método | Endpoint | Descripción |
-| --- | --- | --- |
-| GET | `/` | Estado del servidor |
-| GET | `/api/productos` | Obtener la lista completa de productos |
-| POST | `/api/productos` | Crear un nuevo producto |
-| DELETE | `/api/productos/:id` | Eliminar un producto por su ID |
-
-### Ejemplos con curl
-
-Obtener todos los productos:
-
-```bash
-curl -i http://localhost:3000/api/productos
-```
-
-Crear un nuevo producto:
-
-```bash
-curl -i -X POST http://localhost:3000/api/productos \
+# Create product
+curl -X POST http://localhost:3000/api/productos \
   -H "Content-Type: application/json" \
-  -d '{"nombre": "Teclado Mecánico", "precio": 85.50, "descripcion": "Switch Red RGB"}'
+  -d '{"nombre": "Teclado", "precio": 85.50, "descripcion": "Mecanico"}'
+
+# Delete product
+curl -X DELETE http://localhost:3000/api/productos/1
 ```
 
-Eliminar un producto por ID:
+## Docker Commands
 
 ```bash
-curl -i -X DELETE http://localhost:3000/api/productos/1
-```
+# Start (build + up)
+docker compose up -d --build
 
-## 🗄 Consultar Base de Datos desde Terminal (psql)
+# Stop and remove volumes
+docker compose down -v --remove-orphans
 
-Para verificar las tablas directamente en la base de datos PostgreSQL:
-
-**En Linux:**
-
-```bash
-sudo docker compose exec postgres psql -U postgres -d mi_api_db -c 'SELECT * FROM "Product";'
-```
-
-**En Windows (CMD / PowerShell):**
-
-```dos
-docker compose exec postgres psql -U postgres -d mi_api_db -c "SELECT * FROM \"Product\";"
-```
-
-## 🛠 Comandos de Mantenimiento
-
-Ver logs del servidor en tiempo real:
-
-```bash
-docker compose logs -f api
-```
-
-Reiniciar el servidor de la API:
-
-```bash
+# Restart API only
 docker compose restart api
+
+# View logs
+docker compose logs -f api
+
+# Database shell
+docker compose exec postgres psql -U postgres -d mi_api_db
 ```
 
-Detener todos los servicios:
+## Qt Launcher (Desktop GUI)
+
+### Build
+```bash
+cd starter
+mkdir -p build && cd build
+cmake ..
+make -j$(nproc)
+```
+
+### Run
+```bash
+./launcher
+```
+
+### Features
+
+**Docker Tab**
+- Service cards: PostgreSQL, API Node.js (status + health)
+- Buttons: Start, Stop, Restart, Backup DB, Restore, Refresh, Logs, Exit
+- Activity log (Unix-style: `[HH:mm:ss] [INFO/OK/WARN/ERROR] message`)
+- Auto-refresh every 2 seconds when running
+
+**Tests Tab**
+- 9 automated API tests (Health, CRUD, validations, errors)
+- Progress bar and summary
+- PASS/FAIL output with details
+
+**Backup / Restore**
+- **Backup DB**: Runs `pg_dump` inside postgres container, saves `backup_YYYYMMDD_HHMMSS.sql` in project root
+- **Restore**: File dialog to select `.sql`, confirmation prompt, runs `psql` via stdin
+
+### Requirements (Arch Linux)
+```bash
+sudo pacman -S cmake qt6-base qt6-tools gcc make
+```
+
+## Python Client
 
 ```bash
-docker compose down
+python3 app.py
+```
+Tkinter GUI for Create/Read/Delete products via API.
+
+## Testing
+
+```bash
+# Node.js tests (starts server on port 3001)
+npm test
+
+# Qt launcher tests: Run Tests button in Tests tab
 ```
 
-## 📜 Licencia
+## Project Structure
 
-Este proyecto está bajo la Licencia GNU General Public License v2.0 (GPLv2).
+```
+API-POSTGRESQL/
+├── src/
+│   └── index.js              # Express + Prisma server
+├── prisma/
+│   └── schema.prisma         # Product model
+├── test/
+│   └── api.test.js           # Node.js test suite
+├── starter/                  # Qt6 launcher
+│   ├── launcher.cpp
+│   ├── CMakeLists.txt
+│   └── build/
+├── app.py                    # Python Tkinter client
+├── docker-compose.yml        # PostgreSQL + API
+├── Dockerfile                # API image (Node 20 Alpine)
+├── .env.example              # Environment template
+├── package.json
+└── README.md
+```
 
-### GNU GENERAL PUBLIC LICENSE
+## Prisma Schema
 
-Version 2, June 1991
+```prisma
+model Producto {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @unique
+  precio      Float
+  descripcion String?
+  disponible  Boolean  @default(true)
+  creadoEn    DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+}
+```
 
-Copyright (C) 2026 David Salmerón.
+## Backup / Restore (Manual)
 
-This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+```bash
+# Backup
+docker compose exec -T postgres pg_dump -U postgres -d mi_api_db > backup_$(date +%Y%m%d_%H%M%S).sql
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+# Restore (to fresh database)
+docker compose exec -T postgres psql -U postgres -d mi_api_db < backup_file.sql
+```
+
+## License
+
+GNU General Public License v2.0 (GPL-2.0) - see [LICENSE](LICENSE)
