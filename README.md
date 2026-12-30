@@ -360,4 +360,4 @@ docker compose exec -T postgres psql -U postgres -d mi_api_db < backup_file.sql
 
 ## License
 
-GNU General Public License v2.0 (GPL-2.0) - see [LICENSE](LICENSE)
+GNU General Public License v3.0 (GPL-3.0) - see [LICENSE](LICENSE)
