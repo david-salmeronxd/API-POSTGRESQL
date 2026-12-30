@@ -1,16 +1,49 @@
+# Dependencies
 node_modules/
-postgres-_data/
+
+# Environment
 .env
-echo "postgres_data/" >> .gitignore
-echo "node_modules/" >> .gitignore
-echo ".env" >> .gitignore
+.env.local
+.env.*.local
 
-node_modules/
-venv/
-__pycache__/
+# Docker
+postgres_data/
+postgres-_data/
 
+# Secrets (Docker Secrets)
+secrets/*.txt
+!secrets/*.example
+
+# Build
 build/
 dist/
 *.spec
 
-.env
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup files
+backup_*.sql
+
+# Prisma
+prisma/migrations/migration_lock.toml

@@ -9,10 +9,13 @@ datasource db {
 
 model Producto {
   id          Int       @id @default(autoincrement())
-  nombre      String    @unique
-  precio      Float
-  descripcion String?
+  nombre      String    @unique @db.VarChar(120)
+  precio      Decimal   @db.Decimal(10, 2)
+  descripcion String?   @db.VarChar(500)
   disponible  Boolean   @default(true)
   creadoEn    DateTime  @default(now())
   actualizadoEn DateTime @updatedAt
+
+  @@index([disponible])
+  @@index([nombre])
 }
